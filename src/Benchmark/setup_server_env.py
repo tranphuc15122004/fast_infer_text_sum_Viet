@@ -19,7 +19,7 @@ import sys
 
 
 DEFAULT_SHARED_DATA_DIR = Path(
-    "/workspace/storage-shared/nlp/dungdx4/phuc_projects/data"
+    "/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/data"
 )
 MASTER_FILENAME = "fast_infer_master_Viet.env"
 DATASETS = ("vietnews", "wikilingua", "vims", "vlsp")

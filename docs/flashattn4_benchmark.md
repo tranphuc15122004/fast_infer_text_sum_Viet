@@ -21,14 +21,14 @@ step 6162 một lần sang thư mục riêng rồi trỏ `MODEL_DFLASH_DRAFT` t�
 export cần target model local từ master config:
 
 ```bash
-cd /workspace/storage-shared/nlp/dungdx4/phuc_projects/fast_infer_text_sum_Viet-main
-export FAST_INFER_MASTER_CONFIG=/workspace/storage-shared/nlp/dungdx4/phuc_projects/data/fast_infer_master_Viet.env
+cd /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/fast_infer_text_sum_Viet-main
+export FAST_INFER_MASTER_CONFIG=/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/data/fast_infer_master_Viet.env
 source scripts/common/config.sh
 fast_infer_load_master
 source scripts/common/runtime.sh
 
-FT_CHECKPOINT=/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_dflash_finetuned/checkpoints/qwen3-4b-finetuned-step6162
-FT_DRAFT_EXPORT=/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_dflash_finetuned/fa4_export_step6162
+FT_CHECKPOINT=/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_dflash_finetuned/checkpoints/qwen3-4b-finetuned-step6162
+FT_DRAFT_EXPORT=/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_dflash_finetuned/fa4_export_step6162
 "$FAST_INFER_PYTHON" scripts/export_trained_checkpoint.py \
   --checkpoint "$FT_CHECKPOINT" \
   --target-model "$MODEL_TARGET" \
@@ -96,8 +96,8 @@ Chạy từ thư mục checkout repo Việt trên server. Mặc định launcher
 đầu tiên hoặc đặt `FAST_INFER_MASTER_CONFIG`:
 
 ```bash
-cd /workspace/storage-shared/nlp/dungdx4/phuc_projects/fast_infer_text_sum_Viet-main
-export FAST_INFER_MASTER_CONFIG=/workspace/storage-shared/nlp/dungdx4/phuc_projects/data/fast_infer_master_Viet.env
+cd /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/fast_infer_text_sum_Viet-main
+export FAST_INFER_MASTER_CONFIG=/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/data/fast_infer_master_Viet.env
 ```
 
 Preflight kiểm tra Python 3.12, FA4 import qua compatibility shim của repo,

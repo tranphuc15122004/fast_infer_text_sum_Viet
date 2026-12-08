@@ -25,9 +25,9 @@ export PYTHONPATH="$ROOT/src:${PYTHONPATH:-}"
 PYTHON_BIN="${PYTHON:-${FAST_INFER_PYTHON:-python3}}"
 TARGET_MODEL="${TARGET_MODEL_PATH:-${MODEL_QWEN3_4B:-${MODEL_TARGET:-/workspace/storage-shared/nlp/dungdx4/BERT/Qwen3-4B}}}"
 
-DIR_SCRATCH="/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/checkpoints"
-DIR_FINETUNED="/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_dflash_finetuned/checkpoints"
-DIR_GROWMTP="/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_dflash_growmtp/checkpoints"
+DIR_SCRATCH="/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/checkpoints"
+DIR_FINETUNED="/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_dflash_finetuned/checkpoints"
+DIR_GROWMTP="/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_dflash_growmtp/checkpoints"
 
 DATASETS="vietnews,wikilingua,vims,vlsp"
 MAX_SAMPLES=100
@@ -113,7 +113,7 @@ fi
 
 mkdir -p "$OUTPUT_DIR"
 
-PREV_VANILLA="/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/benchmark_eval_bs${BATCH_SIZE}/vanilla_vllm_records_bs${BATCH_SIZE}.jsonl"
+PREV_VANILLA="/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/benchmark_eval_bs${BATCH_SIZE}/vanilla_vllm_records_bs${BATCH_SIZE}.jsonl"
 if [[ ! -f "$OUTPUT_DIR/vanilla_vllm_records_bs${BATCH_SIZE}.jsonl" && -f "$PREV_VANILLA" ]]; then
   echo ">>> Tự động liên kết kết quả Vanilla (BS=${BATCH_SIZE}) đã đo trước đó từ: $PREV_VANILLA"
   cp "$PREV_VANILLA" "$OUTPUT_DIR/vanilla_vllm_records_bs${BATCH_SIZE}.jsonl"

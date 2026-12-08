@@ -1,0 +1,59 @@
+# ==============================================================================
+# Requirements for Training on NVIDIA B200 (Blackwell sm_100)
+# Repositories: fast_infer_text_sum / fast_infer_text_sum_Viet (DFlash & MR-DFlash)
+# Python: 3.12 (chuẩn theo môi trường server tungks-copd-1-0-0)
+# ==============================================================================
+
+# --- 1. Core Deep Learning & CUDA Support ---
+# Lưu ý quan trọng cho phần cứng B200 (Blackwell sm_100 / Compute Capability 10.0):
+# Cần cài PyTorch build tương thích CUDA 12.8+ hoặc CUDA 13.0:
+#   pip install torch==2.13.0 torchvision torchaudio --index-url https://download.pytorch.org/whl/cu130
+torch>=2.5.0
+torchvision>=0.20.0
+torchaudio>=2.5.0
+
+# --- 2. Training Framework & Distributed Acceleration ---
+accelerate>=1.14.0
+transformers>=4.48.0,<=5.12.1
+tokenizers>=0.21.0
+safetensors>=0.4.5
+datasets>=3.0.0
+
+# --- 3. Blackwell B200 Kernels & Attention Optimization ---
+triton>=3.1.0
+ninja>=1.11.1
+liger-kernel>=0.5.0
+
+# Ghi chú về Attention trên B200:
+# - Trong config train chuẩn của repo (docs/mr_dflash_b200_profile.md),
+#   hệ thống sử dụng 'attention_backend: sdpa' (PyTorch Native Scaled Dot-Product Attention)
+#   đạt hiệu năng tối ưu trên B200 mà không cần build C++ sdist phức tạp.
+# - Nếu muốn dùng FlashAttention-4 cho B200 / CUDA 13:
+#   flash-attn-4[cu13]>=4.0.0b19
+# - Nếu dùng flash-attn v2 sdist: cần build qua script của repo (scripts/install_flash_attn_b200.sh)
+#   để patch cờ C++20 tương thích với Torch 2.14 / CUDA 13.
+
+# --- 4. Math, Tensor Operations & Tokenization ---
+einops>=0.8.0
+numpy>=1.26.0,<3.0.0
+scipy>=1.13.0
+sentencepiece>=0.2.0
+protobuf>=4.25.0
+
+# --- 5. Data I/O, Parsing & Fast Serialization ---
+orjson>=3.10.0
+pyarrow>=17.0.0
+zstandard>=0.23.0
+ijson>=3.3.0
+
+# --- 6. Metrics & Validation ---
+rouge-score>=0.1.2
+nltk>=3.9.0
+
+# --- 7. Config & Utilities ---
+PyYAML>=6.0.2
+omegaconf>=2.3.0
+pydantic>=2.8.0
+tqdm>=4.66.0
+psutil>=6.0.0
+rich>=13.8.0

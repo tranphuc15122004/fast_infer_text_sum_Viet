@@ -8,12 +8,12 @@ Tài liệu này lưu trữ thông tin canonical về cấu trúc thư mục là
 
 | Mục đích | Đường dẫn Canonical trên B200 |
 |---|---|
-| **Repository Root** | `/workspace/storage-shared/nlp/dungdx4/phuc_projects/fast_infer_text_sum_Viet` |
-| **Shared Data & Config** | `/workspace/storage-shared/nlp/dungdx4/phuc_projects/data` |
-| **Master Config** | `/workspace/storage-shared/nlp/dungdx4/phuc_projects/data/fast_infer_master_Viet.env` |
+| **Repository Root** | `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/fast_infer_text_sum_Viet` |
+| **Shared Data & Config** | `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/data` |
+| **Master Config** | `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/data/fast_infer_master_Viet.env` |
 | **Target Model (Qwen3-4B)** | `/workspace/storage-shared/nlp/dungdx4/BERT/Qwen3-4B` |
 | **Train Dataset Gốc (50k Clean)** | `/workspace/storage-shared/nlp/dungdx4/bien_projects/LLM2Seq/src/eviseq_new/datasets/50k/train_clean.jsonl` |
-| **Offline Wheelhouse** | `/workspace/storage-shared/nlp/dungdx4/phuc_projects/offline_wheelhouse` |
+| **Offline Wheelhouse** | `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/offline_wheelhouse` |
 
 ---
 
@@ -22,13 +22,13 @@ Tài liệu này lưu trữ thông tin canonical về cấu trúc thư mục là
 Mọi artifact sinh ra từ quy trình Fine-tuning Phase 1 (Regeneration + Feature Caching) và Phase 2 (Train DFlash) đều nằm trong thư mục output mục tiêu:
 
 ```text
-TARGET_ROOT="/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet"
+TARGET_ROOT="/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet"
 ```
 
 ### Cấu trúc chi tiết:
 
 ```text
-/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/
+/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/
 │
 ├── 📁 teacher/                               # [REGEN] Dữ liệu sinh từ Teacher Model
 │   ├── train.jsonl                          # Trajectory sinh cho tập train (36,973+ mẫu)
@@ -77,13 +77,13 @@ TARGET_ROOT="/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4
 ### Theo dõi tiến độ Train (Phase 2):
 ```bash
 # Xem log huấn luyện thời gian thực
-tail -n 100 -f /workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/logs/train.log
+tail -n 100 -f /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/logs/train.log
 
 # Kiểm tra danh sách checkpoint đã lưu
-ls -la /workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/checkpoints/
+ls -la /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/checkpoints/
 
 # Kiểm tra trạng thái hoàn thành Phase 2
-cat /workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/.state/train.json 2>/dev/null || echo "Đang chạy..."
+cat /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/.state/train.json 2>/dev/null || echo "Đang chạy..."
 ```
 
 ### Resume lại tiến trình nếu bị gián đoạn:
@@ -93,5 +93,5 @@ Launcher hỗ trợ resume thông minh dựa trên `.state/` và `manifest.json`
 bash scripts/run_phase2_train_b200.sh \
   --gpus 0,1 \
   --epochs 6 \
-  --output-root "/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet"
+  --output-root "/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet"
 ```

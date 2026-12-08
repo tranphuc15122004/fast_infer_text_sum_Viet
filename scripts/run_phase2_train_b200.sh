@@ -34,7 +34,7 @@ CONFIG="${CONFIG:-$ROOT/src/Finetuning/configs/qwen3_4b.yaml}"
 DEFAULT_SERVER_QWEN3_4B="${MODEL_QWEN3_4B:-${MODEL_TARGET:-/workspace/storage-shared/nlp/dungdx4/BERT/Qwen3-4B}}"
 TARGET_MODEL_PATH="${TARGET_MODEL_PATH:-$DEFAULT_SERVER_QWEN3_4B}"
 
-OUTPUT_ROOT="${OUTPUT_ROOT:-/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet}"
+OUTPUT_ROOT="${OUTPUT_ROOT:-/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet}"
 TRAIN_INPUT="${TRAIN_INPUT:-/workspace/storage-shared/nlp/dungdx4/bien_projects/LLM2Seq/src/eviseq_new/datasets/50k/train_clean.jsonl}"
 EVAL_INPUT="${EVAL_INPUT:-$ROOT/datasets/eval_100/vietnews_100.jsonl}"
 
@@ -71,10 +71,10 @@ Tùy chọn:
 
 Ví dụ:
   1. Train chuẩn 6 epochs trên 2 GPU (GPU 0, 1):
-     bash $(basename "$0") --gpus 0,1 --output-root /workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet
+     bash $(basename "$0") --gpus 0,1 --output-root /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet
 
   2. Train 6 epochs trên 4 GPU:
-     bash $(basename "$0") --gpus 0,1,2,3 --epochs 6 --output-root /workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet
+     bash $(basename "$0") --gpus 0,1,2,3 --epochs 6 --output-root /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet
 EOF
   exit 0
 }

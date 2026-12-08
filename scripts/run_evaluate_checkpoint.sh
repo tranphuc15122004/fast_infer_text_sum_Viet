@@ -24,7 +24,7 @@ fi
 export PYTHONPATH="$ROOT/src:${PYTHONPATH:-}"
 PYTHON_BIN="${PYTHON:-${FAST_INFER_PYTHON:-python3}}"
 TARGET_MODEL="${TARGET_MODEL_PATH:-${MODEL_QWEN3_4B:-${MODEL_TARGET:-/workspace/storage-shared/nlp/dungdx4/BERT/Qwen3-4B}}}"
-DEFAULT_CHECKPOINT_DIR="/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/checkpoints"
+DEFAULT_CHECKPOINT_DIR="/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/checkpoints"
 
 CHECKPOINT=""
 ALL_BASELINES=0
@@ -133,7 +133,7 @@ fi
 mkdir -p "$OUTPUT_DIR"
 
 # Tự động tái sử dụng vanilla_vllm_records_bs${BATCH_SIZE}.jsonl từ lần chạy trước nếu có đúng batch size
-PREV_VANILLA="/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/benchmark_eval_bs${BATCH_SIZE}/vanilla_vllm_records_bs${BATCH_SIZE}.jsonl"
+PREV_VANILLA="/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/benchmark_eval_bs${BATCH_SIZE}/vanilla_vllm_records_bs${BATCH_SIZE}.jsonl"
 if [[ ! -f "$OUTPUT_DIR/vanilla_vllm_records_bs${BATCH_SIZE}.jsonl" && -f "$PREV_VANILLA" ]]; then
   echo ">>> Tự động liên kết kết quả Vanilla (BS=${BATCH_SIZE}) đã đo trước đó từ: $PREV_VANILLA"
   cp "$PREV_VANILLA" "$OUTPUT_DIR/vanilla_vllm_records_bs${BATCH_SIZE}.jsonl"
@@ -144,7 +144,7 @@ if [[ "$ALL_BASELINES" -eq 1 ]]; then
   echo "🎯 BƯỚC 1: EXPORT TẤT CẢ 3 BASELINES SANG ĐỊNH DẠNG vLLM"
   echo "================================================================================"
   
-  BASE_DIR="/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs"
+  BASE_DIR="/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs"
   
   # 1. Scratch
   CP_SCRATCH="$(find "$BASE_DIR/qwen3_4b_phase1_Viet/checkpoints" -maxdepth 1 -name "*-step*" -type d 2>/dev/null | sort -V | tail -n 1 || true)"

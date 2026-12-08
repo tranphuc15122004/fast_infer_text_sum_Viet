@@ -26,8 +26,8 @@ if [[ -n "${FAST_INFER_MASTER_CONFIG:-}" && -f "$FAST_INFER_MASTER_CONFIG" ]]; t
   set +a
 fi
 
-PHASE1_OUTPUT="${PHASE1_OUTPUT:-/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet}"
-FINETUNE_OUTPUT="${FINETUNE_OUTPUT:-/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_dflash_finetuned}"
+PHASE1_OUTPUT="${PHASE1_OUTPUT:-/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet}"
+FINETUNE_OUTPUT="${FINETUNE_OUTPUT:-/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_dflash_finetuned}"
 DFLASH_PRETRAINED="${DFLASH_PRETRAINED:-/workspace/storage-shared/nlp/dungdx4/BERT/Qwen3-4B-DFlash-b16}"
 GPU_IDS="${GPUS:-${CUDA_VISIBLE_DEVICES:-0,1}}"
 EPOCHS="${EPOCHS:-6}"

@@ -20,17 +20,17 @@ Tài liệu này ghi nhận đầy đủ hiện trạng, các lỗi kỹ thuật
 
 | Thành phần | Đường dẫn Tuyệt đối trên B200 | Ghi chú |
 |---|---|---|
-| **Repo Root (Mã nguồn)** | `/workspace/storage-shared/nlp/dungdx4/phuc_projects/fast_infer_text_sum_Viet-main` | Nhánh `main` đồng bộ với GitHub |
-| **Master Config** | `/workspace/storage-shared/nlp/dungdx4/phuc_projects/data/fast_infer_master_Viet.env` | Chứa cấu hình môi trường offline |
+| **Repo Root (Mã nguồn)** | `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/fast_infer_text_sum_Viet-main` | Nhánh `main` đồng bộ với GitHub |
+| **Master Config** | `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/data/fast_infer_master_Viet.env` | Chứa cấu hình môi trường offline |
 | **Target Model (Teacher)** | `/workspace/storage-shared/nlp/dungdx4/BERT/Qwen3-4B` | Mô hình mục tiêu Qwen3-4B |
 | **Pretrained DFlash gốc** | `/workspace/storage-shared/nlp/dungdx4/BERT/Qwen3-4B-DFlash-b16` | Checkpoint DFlash đa ngôn ngữ gốc |
 | **Tập Train sạch (36,973 mẫu)** | `/workspace/storage-shared/nlp/dungdx4/bien_projects/LLM2Seq/src/eviseq_new/datasets/50k/train_clean.jsonl` | Dữ liệu văn bản tiếng Việt làm sạch |
 | **Bộ Eval Chuẩn (VietBench 100)** | `datasets/eval_100/` (`vietnews`, `wikilingua`, `vims`, `vlsp`) | 4 bộ test chuẩn hoá, 100 mẫu/bộ |
-| **Phase 1 Cache (Features)** | `/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/features/` | Tensors 5 target layers `[1, 9, 17, 25, 33]` |
-| **Phase 1 Cache (Teacher)** | `/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/teacher/` | Trajectories sinh bởi Qwen3-4B |
-| **Output Baseline 1 (Scratch)** | `/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/` | Checkpoint lưu tại `checkpoints/` |
-| **Output Baseline 2 (Finetuned)** | `/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_dflash_finetuned/` | Checkpoint lưu tại `checkpoints/` |
-| **Output Baseline 3 (GrowMTP)** | `/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_dflash_growmtp/` | Checkpoint lưu tại `checkpoints/` |
+| **Phase 1 Cache (Features)** | `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/features/` | Tensors 5 target layers `[1, 9, 17, 25, 33]` |
+| **Phase 1 Cache (Teacher)** | `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/teacher/` | Trajectories sinh bởi Qwen3-4B |
+| **Output Baseline 1 (Scratch)** | `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/` | Checkpoint lưu tại `checkpoints/` |
+| **Output Baseline 2 (Finetuned)** | `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_dflash_finetuned/` | Checkpoint lưu tại `checkpoints/` |
+| **Output Baseline 3 (GrowMTP)** | `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_dflash_growmtp/` | Checkpoint lưu tại `checkpoints/` |
 
 ---
 
@@ -46,7 +46,7 @@ Tài liệu này ghi nhận đầy đủ hiện trạng, các lỗi kỹ thuật
   - `Step 3000`: `loss = 2.4510`, `acc = 35.8%`
   - `Step 6000`: `loss = 2.0366`, `acc = 42.4%` (lr = 9.34e-08)
   - `Step 6162 (End)`: `loss = 2.0608`, `acc = 40.4%` (lr = 0.0)
-- **Checkpoint lưu tại:** `/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/checkpoints/`
+- **Checkpoint lưu tại:** `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/checkpoints/`
 
 ### 3.2. Baseline 2: Finetune từ Pretrained DFlash Gốc (`Qwen3-4B-DFlash-b16`)
 - **Trọng số khởi tạo:** Nạp toàn bộ trọng số pre-trained đa ngôn ngữ từ `/workspace/storage-shared/nlp/dungdx4/BERT/Qwen3-4B-DFlash-b16`.
@@ -56,7 +56,7 @@ Tài liệu này ghi nhận đầy đủ hiện trạng, các lỗi kỹ thuật
 - **Hội tụ Cuối cùng:** `loss = 2.1351`, `accuracy = 39.7%` (0.397), `lr = 0.0`.
 - **Trạng thái:** ✅ **Hoàn thành trọn vẹn huấn luyện**.
 - **Đường dẫn Checkpoint:**
-  `/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_dflash_finetuned/checkpoints/`
+  `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_dflash_finetuned/checkpoints/`
 
 ### 3.3. Baseline 3: Huấn luyện DFlash với Hàm Loss Mới GrowMTP (DCA + VGM)
 - **Hàm Loss:** Sử dụng chiến lược **GrowMTP** kết hợp 2 kỹ thuật:
@@ -67,7 +67,7 @@ Tài liệu này ghi nhận đầy đủ hiện trạng, các lỗi kỹ thuật
 - **Hội tụ Cuối cùng:** `loss = -0.7400` (GrowMTP reward-weighted loss), `accuracy = 24.6%` (0.246), `lr = 0.0`.
 - **Trạng thái:** ✅ **Hoàn thành trọn vẹn huấn luyện**.
 - **Đường dẫn Checkpoint:**
-  `/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_dflash_growmtp/checkpoints/`
+  `/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_dflash_growmtp/checkpoints/`
 
 ---
 
@@ -124,12 +124,12 @@ Script `scripts/run_evaluate_all_baselines.sh` sẽ tự động:
 4. Xuất một bảng so sánh tổng hợp đối đầu duy nhất so sánh cả 4 phương pháp.
 
 ```bash
-cd /workspace/storage-shared/nlp/dungdx4/phuc_projects/fast_infer_text_sum_Viet-main
+cd /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/fast_infer_text_sum_Viet-main
 git pull origin main
 
 # Chạy đánh giá toàn bộ (thêm --enforce-eager để hoàn thành trong 2-3 phút thay vì chờ 20 phút):
 bash scripts/run_evaluate_all_baselines.sh \
-  --output-dir "/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/all_baselines_eval" \
+  --output-dir "/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/all_baselines_eval" \
   --gpu 0 \
   --enforce-eager
 ```
@@ -142,8 +142,8 @@ bash scripts/run_evaluate_all_baselines.sh \
 #### A. Đánh giá Riêng Baseline 1 (From Scratch):
 ```bash
 bash scripts/run_evaluate_checkpoint.sh \
-  --checkpoint "/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/checkpoints" \
-  --output-dir "/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_phase1_Viet/benchmark_eval" \
+  --checkpoint "/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/checkpoints" \
+  --output-dir "/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_phase1_Viet/benchmark_eval" \
   --gpu 0
 ```
 
@@ -151,12 +151,12 @@ bash scripts/run_evaluate_checkpoint.sh \
 
 ### 5.2. Đánh giá Baseline 2 (Finetuned từ Pretrained)
 ```bash
-cd /workspace/storage-shared/nlp/dungdx4/phuc_projects/fast_infer_text_sum_Viet-main
+cd /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/fast_infer_text_sum_Viet-main
 git pull origin main
 
 bash scripts/run_evaluate_checkpoint.sh \
-  --checkpoint "/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_dflash_finetuned/checkpoints" \
-  --output-dir "/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_dflash_finetuned/benchmark_eval" \
+  --checkpoint "/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_dflash_finetuned/checkpoints" \
+  --output-dir "/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_dflash_finetuned/benchmark_eval" \
   --gpu 0 \
   --skip-vanilla
 ```
@@ -165,12 +165,12 @@ bash scripts/run_evaluate_checkpoint.sh \
 
 ### 5.3. Đánh giá Baseline 3 (GrowMTP Loss)
 ```bash
-cd /workspace/storage-shared/nlp/dungdx4/phuc_projects/fast_infer_text_sum_Viet-main
+cd /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/fast_infer_text_sum_Viet-main
 git pull origin main
 
 bash scripts/run_evaluate_checkpoint.sh \
-  --checkpoint "/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_dflash_growmtp/checkpoints" \
-  --output-dir "/workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/qwen3_4b_dflash_growmtp/benchmark_eval" \
+  --checkpoint "/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_dflash_growmtp/checkpoints" \
+  --output-dir "/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/qwen3_4b_dflash_growmtp/benchmark_eval" \
   --gpu 0 \
   --skip-vanilla
 ```

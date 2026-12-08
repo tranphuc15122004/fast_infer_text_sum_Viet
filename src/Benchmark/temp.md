@@ -5,8 +5,8 @@ Trên server B200, làm theo quy trình dưới đây. Không dùng `/home/tuant
 Điều chỉnh `REPO` nếu repo nằm ở vị trí khác:
 
 ```bash
-export REPO=/workspace/storage-shared/nlp/dungdx4/phuc_projects/fast_infer_text_sum_Viet
-export SHARED=/workspace/storage-shared/nlp/dungdx4/phuc_projects/data
+export REPO=/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/fast_infer_text_sum_Viet
+export SHARED=/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/data
 export MASTER=$SHARED/fast_infer_master_Viet.env
 
 cd "$REPO"
@@ -134,7 +134,7 @@ sglang-kernel: 0.4.6.post1
 Nếu server thiếu SGLang/FlashInfer, chỉ cài từ wheelhouse nội bộ:
 
 ```bash
-export B200_WHEELHOUSE=/workspace/storage-shared/nlp/dungdx4/phuc_projects/offline_wheelhouse
+export B200_WHEELHOUSE=/workspace/storage-shared/nlp/users/phuctd8/phuc_projects/offline_wheelhouse
 
 python3 -m pip install \
   --no-index \

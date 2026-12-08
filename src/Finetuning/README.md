@@ -61,7 +61,7 @@ printf '%s\n' '/workspace/storage-shared/nlp/dungdx4/bien_projects/LLM2Seq/src/e
 ```bash
 PYTHONPATH=src python3 -m Finetuning.prepare_data \
   --source-path-file outputs/finetune_data_viet_path.txt \
-  --output-dir /workspace/storage-shared/nlp/dungdx4/phuc_projects/outputs/finetune_data_50k \
+  --output-dir /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/finetune_data_50k \
   --eval-ratio 0.02 \
   --progress-interval 1000
 ```

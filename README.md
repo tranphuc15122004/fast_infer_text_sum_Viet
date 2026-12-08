@@ -15,7 +15,7 @@ python3 scripts/setup_server_env.py --check
 # Cài manifest từ wheelhouse offline rồi kiểm tra lại
 python3 scripts/setup_server_env.py --all \
   --install-dependencies --offline \
-  --wheelhouse /workspace/storage-shared/nlp/dungdx4/phuc_projects/offline_wheelhouse
+  --wheelhouse /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/offline_wheelhouse
 ```
 
 Máy local T4 chỉ dùng profile dependency tối thiểu và venv mô phỏng B200:
