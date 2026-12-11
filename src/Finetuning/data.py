@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+import gzip
 import json
 from pathlib import Path
 from typing import Any, Iterator
@@ -523,12 +524,173 @@ def render_summary_example(
     return {"input_ids": input_ids, "loss_mask": loss_mask}
 
 
+def _parse_messages_payload(raw_messages: Any) -> list[dict[str, Any]]:
+    if isinstance(raw_messages, str):
+        raw_messages = json.loads(raw_messages)
+    if not isinstance(raw_messages, Sequence) or isinstance(raw_messages, (str, bytes)):
+        raise ValueError("messages payload must be a list of turn objects")
+    normalized: list[dict[str, Any]] = []
+    for turn in raw_messages:
+        if not isinstance(turn, Mapping):
+            raise ValueError("each message turn must be a mapping")
+        if "role" not in turn or "content" not in turn:
+            raise ValueError("each message turn must include 'role' and 'content'")
+        item = dict(turn)
+        item["role"] = str(item["role"])
+        item["content"] = "" if item["content"] is None else str(item["content"])
+        normalized.append(item)
+    return normalized
+
+
+def iter_messages_records(
+    path: str | Path,
+    *,
+    max_samples: int | None = None,
+) -> Iterator[tuple[str, list[dict[str, Any]]]]:
+    """Yield ``(record_id, messages)`` pairs from Parquet or JSONL files.
+
+    Supports ``.parquet`` (streaming via ``pyarrow.parquet`` when available,
+    falling back to ``pandas.read_parquet``) as well as ``.jsonl``/``.ndjson``
+    (including ``.gz``) where each row stores a ``messages`` list or JSON
+    string.
+    """
+
+    if max_samples is not None and max_samples < 0:
+        raise ValueError("max_samples must be non-negative")
+    if max_samples == 0:
+        return
+
+    source = Path(path)
+    if not source.is_file():
+        raise FileNotFoundError(f"messages dataset not found: {source}")
+
+    emitted = 0
+    if source.suffix.lower() == ".parquet":
+        try:
+            import pyarrow.parquet as pq  # type: ignore[import-not-found]
+        except ImportError:
+            pq = None
+
+        if pq is not None:
+            parquet_file = pq.ParquetFile(source)
+            columns = ["messages"]
+            if "id" in parquet_file.schema_arrow.names:
+                columns.append("id")
+            for batch in parquet_file.iter_batches(batch_size=1024, columns=columns):
+                rows = batch.to_pylist()
+                for row in rows:
+                    if max_samples is not None and emitted >= max_samples:
+                        return
+                    messages = _parse_messages_payload(row["messages"])
+                    record_id = str(row["id"]) if row.get("id") is not None else f"{source.stem}-{emitted}"
+                    emitted += 1
+                    yield record_id, messages
+            return
+
+        import pandas as pd  # type: ignore[import-not-found]
+
+        frame = pd.read_parquet(source)
+        if "messages" not in frame.columns:
+            raise ValueError(f"parquet dataset missing 'messages' column: {source}")
+        has_id = "id" in frame.columns
+        for idx, row in frame.iterrows():
+            if max_samples is not None and emitted >= max_samples:
+                return
+            messages = _parse_messages_payload(row["messages"])
+            record_id = str(row["id"]) if has_id and row["id"] is not None else f"{source.stem}-{idx}"
+            emitted += 1
+            yield record_id, messages
+        return
+
+    opener = (
+        gzip.open(source, "rt", encoding="utf-8")
+        if source.name.lower().endswith((".jsonl.gz", ".ndjson.gz"))
+        else source.open("r", encoding="utf-8")
+    )
+    with opener as handle:
+        for line_number, line in enumerate(handle, start=1):
+            if max_samples is not None and emitted >= max_samples:
+                return
+            if not line.strip():
+                continue
+            payload = json.loads(line)
+            if not isinstance(payload, Mapping) or "messages" not in payload:
+                raise ValueError(
+                    f"messages JSONL row at {source.name}:{line_number} must contain 'messages'"
+                )
+            messages = _parse_messages_payload(payload["messages"])
+            record_id = (
+                str(payload["id"])
+                if payload.get("id") is not None
+                else f"{source.stem}-{line_number - 1}"
+            )
+            emitted += 1
+            yield record_id, messages
+
+
+def render_messages_example(
+    messages: Sequence[Mapping[str, Any]],
+    tokenizer: Any,
+    max_length: int,
+    *,
+    chat_template: str | None = None,
+) -> dict[str, torch.Tensor]:
+    """Render a multi-turn ``messages`` conversation (e.g. Harmony / tool-call).
+
+    Preserves the exact ``system``/``user``/``assistant`` turns and any
+    channel/thinking/tool-call tags produced by ``tokenizer.apply_chat_template``.
+    The assistant span is determined by ``len(prefix_ids)`` from
+    ``apply_chat_template(messages[:-1], add_generation_prompt=True)``.
+    """
+
+    if not isinstance(max_length, int) or isinstance(max_length, bool) or max_length < 1:
+        raise ValueError("max_length must be a positive integer")
+    normalized = _parse_messages_payload(messages)
+    if len(normalized) < 2 or normalized[-1]["role"] != "assistant":
+        raise ValueError(
+            "messages example must have at least two turns ending with role='assistant'"
+        )
+
+    full_ids = _apply_chat_template(
+        tokenizer,
+        normalized,
+        add_generation_prompt=False,
+        chat_template=chat_template,
+    )
+    prefix_ids = _apply_chat_template(
+        tokenizer,
+        normalized[:-1],
+        add_generation_prompt=True,
+        chat_template=chat_template,
+    )
+    assistant_start = min(len(prefix_ids), len(full_ids))
+    assistant_end = len(full_ids)
+
+    input_ids = torch.tensor(full_ids[:max_length], dtype=torch.long)
+    clipped_start = min(assistant_start, input_ids.shape[0])
+    clipped_end = min(assistant_end, input_ids.shape[0])
+    loss_mask = build_summary_loss_mask(input_ids, clipped_start, clipped_end)
+    if loss_mask.numel():
+        loss_mask[-1] = 0.0
+    if not any(
+        bool(current) and bool(following)
+        for current, following in zip(loss_mask.tolist(), loss_mask.tolist()[1:])
+    ):
+        raise ValueError(
+            "messages example requires two consecutive supervised tokens "
+            "after truncation"
+        )
+    return {"input_ids": input_ids, "loss_mask": loss_mask}
+
+
 __all__ = [
     "SummaryRecord",
     "build_summary_loss_mask",
+    "iter_messages_records",
     "iter_summary_jsonl",
     "load_summary_jsonl",
     "DEFAULT_SUMMARY_PROMPT_TEMPLATE",
+    "render_messages_example",
     "render_summary_user_prompt",
     "render_summary_user_prompt_budgeted",
     "render_summary_prompt",

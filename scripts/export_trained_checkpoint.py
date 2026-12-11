@@ -22,8 +22,10 @@ def export_checkpoint(
     block_size: int = 16,
     mask_token_id: int = 151669,
     num_draft_layers: int = 5,
+    draft_intermediate_size: int | None = None,
     target_layer_ids: list[int] | None = None,
     dtype: str = "bfloat16",
+    trust_remote_code: bool = True,
 ) -> Path:
     cp = Path(checkpoint_path).resolve()
     target = Path(target_model_path).resolve()
@@ -31,7 +33,7 @@ def export_checkpoint(
     out.mkdir(parents=True, exist_ok=True)
 
     print(f">>> Reading target model config from: {target}")
-    target_config = AutoConfig.from_pretrained(str(target))
+    target_config = AutoConfig.from_pretrained(str(target), trust_remote_code=trust_remote_code)
     target_num_layers = int(getattr(target_config, "num_hidden_layers", 28))
 
     # Determine state dict location
@@ -102,6 +104,14 @@ def export_checkpoint(
 
     # Build DFlash Config JSON
     config_dict = target_config.to_dict()
+    if draft_intermediate_size is not None:
+        config_dict["intermediate_size"] = int(draft_intermediate_size)
+    elif "intermediate_size" not in config_dict and "fc.weight" in clean_state_dict:
+        # Infer MLP intermediate_size from gate_proj if target config omitted it
+        for k, v in clean_state_dict.items():
+            if k.endswith("mlp.gate_proj.weight") and v.ndim == 2:
+                config_dict["intermediate_size"] = int(v.shape[0])
+                break
     config_dict.update({
         "architectures": ["DFlashDraftModel"],
         "num_hidden_layers": num_draft_layers,
@@ -161,6 +171,7 @@ def main() -> None:
     parser.add_argument("--block-size", type=int, default=16)
     parser.add_argument("--num-draft-layers", type=int, default=5)
     parser.add_argument("--mask-token-id", type=int, default=151669)
+    parser.add_argument("--draft-intermediate-size", type=int, default=None)
     parser.add_argument("--dtype", default="bfloat16")
     args = parser.parse_args()
 
@@ -171,6 +182,7 @@ def main() -> None:
         block_size=args.block_size,
         num_draft_layers=args.num_draft_layers,
         mask_token_id=args.mask_token_id,
+        draft_intermediate_size=args.draft_intermediate_size,
         dtype=args.dtype,
     )
 

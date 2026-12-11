@@ -1,0 +1,60 @@
+model:
+  target_model_path: /workspace/storage-shared/nlp/users/dungdx4/summ_agent_rl_v8/summ_agent_rl/checkpoints/summ-think-gptoss-monthly/month-2026-11-think_gptoss_20b_all_v2_vn-full/global_step_20/hf
+  torch_dtype: bfloat16
+  # <|endoftext|> (pad_token_id=199999) in gpt-oss-20b (vocab_size=201088)
+  mask_token_id: 199999
+  num_draft_layers: 5
+  draft_intermediate_size: 9728
+  block_size: 16
+  # Auto-resolves to [1, 6, 11, 16, 21] for num_hidden_layers=24
+  target_layer_ids: null
+  draft_init_path: null
+  trust_remote_code: true
+data:
+  # Source parquet for Phase 1 capture: /workspace/storage-shared/nlp/users/dungdx4/summ_agent_rl_v9/summ_agent_rl/data_mix/2026-11-v2_vn/sft_train.parquet
+  train_data_path: null
+  hidden_states_path: /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/gpt_oss_20b_dflash/features_train
+  eval_data_path: null
+  eval_hidden_states_path: null
+  # Covers ~98.6% of 2026-11-v2_vn (p95=5333, p99=9192)
+  max_length: 8192
+  max_source_tokens: 6144
+  max_summary_tokens: 2048
+  chat_template: harmony
+  prompt_template: "Hãy tóm tắt văn bản sau bằng tiếng Việt. Chỉ trả lời bằng bản tóm tắt:\n\n{document}"
+  feature_dtype: bfloat16
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
+training:
+  strategy: dflash
+  num_epochs: 6
+  max_steps: null
+  batch_size: 1
+  accumulation_steps: 1
+  learning_rate: 0.0006
+  weight_decay: 0.0
+  warmup_ratio: 0.04
+  scheduler_type: cosine
+  max_grad_norm: 1.0
+  num_anchors: 512
+  loss_decay_gamma: 7.0
+  objective_chunk_blocks: 128
+  attention_backend: sdpa
+  loss_type: dflash
+  dpace_alpha: 0.5
+  save_interval: 500
+  eval_interval: 500
+  log_interval: 10
+  seed: 42
+  shuffle: true
+  adaptive_batch_size: true
+  target_memory_fraction: 0.90
+  adaptive_min_batch_size: 1
+  adaptive_max_batch_size: 64
+  adaptive_probe_batches: 2
+output_dir: /workspace/storage-shared/nlp/users/phuctd8/phuc_projects/outputs/gpt_oss_20b_dflash/checkpoints
+run_id: gpt-oss-20b-dflash
+device: auto
+offline: true

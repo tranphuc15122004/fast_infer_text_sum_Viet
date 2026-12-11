@@ -62,8 +62,18 @@ def _seed_everything(seed: int, device: torch.device) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
+def _resolve_draft_intermediate_size(target_config: Any, config: RunConfig) -> int:
+    if config.model.draft_intermediate_size is not None:
+        return int(config.model.draft_intermediate_size)
+    for attr in ("intermediate_size", "moe_intermediate_size"):
+        value = getattr(target_config, attr, None)
+        if value is not None:
+            return int(value)
+    return int(getattr(target_config, "hidden_size")) * 4
+
+
 def _make_draft_config(
-    target_config: Qwen3Config,
+    target_config: Any,
     config: RunConfig,
     target_layer_ids: list[int],
     mask_token_id: int,
@@ -75,8 +85,7 @@ def _make_draft_config(
         {
             "architectures": ["DFlashDraftModel"],
             "num_hidden_layers": config.model.num_draft_layers,
-            "intermediate_size": config.model.draft_intermediate_size
-            or int(getattr(target_config, "intermediate_size")),
+            "intermediate_size": _resolve_draft_intermediate_size(target_config, config),
             "layer_types": config.model.layer_types
             or ["full_attention"] * config.model.num_draft_layers,
             "num_target_layers": int(getattr(target_config, "num_hidden_layers")),

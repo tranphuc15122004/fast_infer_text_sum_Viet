@@ -22,7 +22,13 @@ from collections import Counter
 from collections.abc import Iterator
 from typing import Any, Callable
 
-from .data import SummaryRecord, iter_summary_jsonl, render_summary_example
+from .data import (
+    SummaryRecord,
+    iter_messages_records,
+    iter_summary_jsonl,
+    render_messages_example,
+    render_summary_example,
+)
 
 
 LOGGER = logging.getLogger(__name__)
@@ -505,6 +511,24 @@ def prepare_finetune_dataset(
         shutil.rmtree(stage, ignore_errors=True)
 
 
+def _is_messages_source(path: str | Path) -> bool:
+    source = Path(path)
+    if source.suffix.lower() == ".parquet":
+        return True
+    if not source.is_file():
+        return False
+    with _open_jsonl(source) as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            try:
+                payload = json.loads(line)
+            except json.JSONDecodeError:
+                return False
+            return isinstance(payload, dict) and "messages" in payload
+    return False
+
+
 def iter_summary_examples(
     path: str | Path,
     tokenizer: Any,
@@ -517,13 +541,31 @@ def iter_summary_examples(
     prompt_template: str | None = None,
     progress_callback: Callable[[bool], None] | None = None,
 ):
-    """Render JSONL records lazily for capture without materializing the corpus.
+    """Render JSONL or Parquet records lazily for capture without materializing the corpus.
 
     Malformed or too-short target trajectories are intentionally skipped.  The
     capture command rejects an entirely unusable input through
     ``capture_dataset``; this lets one bad document avoid invalidating a long
     offline batch while retaining deterministic input order for the rest.
     """
+
+    if _is_messages_source(path):
+        for record_id, messages in iter_messages_records(path, max_samples=max_samples):
+            try:
+                rendered = render_messages_example(
+                    messages,
+                    tokenizer,
+                    max_length=max_length,
+                    chat_template=chat_template,
+                )
+            except ValueError:
+                if progress_callback is not None:
+                    progress_callback(False)
+                continue
+            yield {**rendered, "id": record_id}
+            if progress_callback is not None:
+                progress_callback(True)
+        return
 
     for record in iter_summary_jsonl(path, max_samples=max_samples):
         try:

@@ -16,14 +16,25 @@ PROGRESS_EVENT_PREFIX = "@@FINETUNE_PROGRESS "
 
 
 def count_jsonl_records(path: str | Path, max_records: int | None = None) -> int:
-    """Count non-empty JSONL rows without retaining them in memory."""
+    """Count non-empty JSONL or Parquet rows without retaining them in memory."""
 
     if max_records is not None and max_records < 0:
         raise ValueError("max_records must be non-negative")
     if max_records == 0:
         return 0
+    source = Path(path)
+    if source.suffix.lower() == ".parquet":
+        try:
+            import pyarrow.parquet as pq  # type: ignore[import-not-found]
+
+            total = int(pq.ParquetFile(source).metadata.num_rows)
+        except ImportError:
+            import pandas as pd  # type: ignore[import-not-found]
+
+            total = int(len(pd.read_parquet(source, columns=[])))
+        return min(total, max_records) if max_records is not None else total
     count = 0
-    with Path(path).open("r", encoding="utf-8") as handle:
+    with source.open("r", encoding="utf-8") as handle:
         for line in handle:
             if not line.strip():
                 continue
